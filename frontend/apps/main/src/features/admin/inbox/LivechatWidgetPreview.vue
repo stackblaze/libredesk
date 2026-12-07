@@ -24,11 +24,7 @@
                 <ArrowLeft :size="18" />
               </button>
               <div class="flex items-center gap-2">
-                <div
-                  class="size-10 rounded-full bg-secondary text-secondary-foreground flex items-center justify-center overflow-hidden shrink-0"
-                >
-                  <img :src="launcherLogo" alt="" class="w-full h-full object-cover" />
-                </div>
+                <img :src="launcherLogo" alt="" class="h-8 w-auto shrink-0 object-contain" />
                 <div class="flex flex-col">
                   <h3 class="text-base font-bold leading-tight">
                     {{ config.brand_name || $t('globals.terms.name') }}
@@ -292,11 +288,7 @@
                     @click="openExisting"
                   >
                     <div class="flex items-center gap-3">
-                      <div
-                        class="size-10 rounded-full bg-secondary text-secondary-foreground flex items-center justify-center overflow-hidden shrink-0"
-                      >
-                        <img :src="launcherLogo" alt="" class="w-full h-full object-cover" />
-                      </div>
+                      <img :src="launcherLogo" alt="" class="h-8 w-auto shrink-0 object-contain" />
                       <div class="flex-1 min-w-0">
                         <div class="text-sm font-medium text-foreground mb-0.5">
                           {{ config.brand_name || $t('globals.terms.name') }}

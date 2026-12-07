@@ -1,12 +1,13 @@
 <template>
   <div class="flex items-center justify-center gap-2 min-w-0">
-    <Avatar
-      :class="chatTitle.hasAssignee ? 'size-8 shrink-0' : 'size-7 shrink-0 rounded-md bg-muted/20'"
-    >
-      <AvatarImage
-        :src="chatTitle.avatarUrl"
-        :class="chatTitle.hasAssignee ? 'object-cover' : 'object-contain p-1'"
-      />
+    <img
+      v-if="!chatTitle.hasAssignee && chatTitle.avatarUrl"
+      :src="chatTitle.avatarUrl"
+      alt=""
+      class="h-8 w-auto shrink-0 object-contain"
+    />
+    <Avatar v-else class="size-8 shrink-0">
+      <AvatarImage :src="chatTitle.avatarUrl" />
       <AvatarFallback>{{ chatTitle.avatarFallback }}</AvatarFallback>
     </Avatar>
     <div class="flex flex-col min-w-0">
