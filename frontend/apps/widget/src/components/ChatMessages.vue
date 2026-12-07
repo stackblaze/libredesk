@@ -128,17 +128,6 @@
         </div>
         </TransitionGroup>
 
-        <!-- The agent is composing a reply. Driven only by real typing events from
-             the agent side (the AI agent sends them while it works), never guessed
-             from "the visitor spoke last", which once left a stuck bubble. The
-             chat store clears it 5 s after the last event. -->
-        <div v-if="isAgentTyping" class="flex flex-col items-start" aria-live="polite">
-          <div class="widget-agent-bubble bg-muted text-foreground rounded-2xl rounded-bl-sm px-1 py-1">
-            <TypingIndicator />
-            <span class="sr-only">{{ $t('globals.terms.typing') }}</span>
-          </div>
-        </div>
-
         <!-- Handoff notice: a human took over from whoever was assigned before. -->
         <div v-if="handoffName" class="flex items-center justify-center py-2">
           <span class="text-xs text-muted-foreground">
@@ -147,6 +136,29 @@
         </div>
 
       </div>
+    </div>
+
+    <!-- "Stephan is typing" pinned just above the message box, like Teams,
+         instead of a bubble inside the message list (which sat mid-panel in a
+         short chat). Driven only by real typing events from the agent side;
+         the chat store clears it 5 s after the last one. Its row is always
+         reserved so messages don't jump when it appears. -->
+    <div class="h-5 shrink-0 px-4 flex items-center" aria-live="polite">
+      <Transition
+        enter-active-class="transition-opacity duration-200"
+        enter-from-class="opacity-0"
+        leave-active-class="transition-opacity duration-300"
+        leave-to-class="opacity-0"
+      >
+        <div v-if="isAgentTyping" class="flex items-center gap-1.5 text-xs text-muted-foreground">
+          <span>{{ typingLabel }}</span>
+          <span class="flex items-center gap-0.5 pt-1" aria-hidden="true">
+            <span class="size-1 rounded-full bg-current animate-bounce [animation-delay:0ms]"></span>
+            <span class="size-1 rounded-full bg-current animate-bounce [animation-delay:150ms]"></span>
+            <span class="size-1 rounded-full bg-current animate-bounce [animation-delay:300ms]"></span>
+          </span>
+        </div>
+      </Transition>
     </div>
 
     <!-- Sticky scroll to bottom button -->
@@ -173,7 +185,6 @@ import NoticeBanner from './NoticeBanner.vue'
 import MessageAttachment from './MessageAttachment.vue'
 import CSATMessageBubble from './CSATMessageBubble.vue'
 import { Spinner } from '@shared-ui/components/ui/spinner'
-import { TypingIndicator } from '@shared-ui/components/TypingIndicator'
 import { containsQuoteMarkers } from '@shared-ui/utils/quotedContent.js'
 import { useStickyScroll } from '@shared-ui/composables'
 
@@ -202,6 +213,19 @@ const { hasUserScrolled, scrollToBottom, handleScroll } = useStickyScroll(messag
 const config = computed(() => widgetStore.config)
 const isLoadingConversation = computed(() => chatStore.isLoadingConversation)
 const isAgentTyping = computed(() => chatStore.isTyping)
+// Who is typing: the assigned agent, else the last agent who wrote, else the
+// brand ("Stackblaze is typing").
+const typingLabel = computed(() => {
+  let name = chatStore.currentConversation?.assignee?.first_name
+  if (!name) {
+    const messages = chatStore.getCurrentConversationMessages || []
+    for (let i = messages.length - 1; i >= 0 && !name; i--) {
+      if (messages[i].author?.type === 'agent') name = messages[i].author.first_name
+    }
+  }
+  name = name || config.value?.brand_name
+  return name ? t('globals.messages.isTyping', { name }) : t('globals.terms.typing')
+})
 
 // Show a "you're now chatting with X" line when the conversation is reassigned
 // from one agent to a different one (e.g. the AI hands off to a human). Only on
