@@ -328,7 +328,7 @@
                 :class="{ 'is-active': view === 'home' }"
                 @click="view = 'home'"
               >
-                <House class="w-6 h-6" />
+                <House class="w-[1.125rem] h-[1.125rem]" />
                 <span>{{ $t('globals.terms.home') }}</span>
               </button>
               <button
@@ -337,7 +337,7 @@
                 :class="{ 'is-active': view === 'messages' }"
                 @click="view = 'messages'"
               >
-                <MessagesSquare class="w-6 h-6" />
+                <MessagesSquare class="w-[1.125rem] h-[1.125rem]" />
                 <span>{{ $t('globals.terms.message', 2) }}</span>
               </button>
             </div>

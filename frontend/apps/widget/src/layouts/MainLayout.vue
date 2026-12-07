@@ -22,7 +22,7 @@
           class="widget-nav-tab flex-col gap-1.5 rounded-none shadow-none data-[state=active]:bg-transparent data-[state=active]:shadow-none"
           :aria-label="$t('globals.terms.home')"
         >
-          <House class="w-6 h-6" />
+          <House class="w-[1.125rem] h-[1.125rem]" />
           <span>{{ $t('globals.terms.home') }}</span>
         </TabsTrigger>
         <TabsTrigger
@@ -30,7 +30,7 @@
           class="widget-nav-tab flex-col gap-1.5 rounded-none shadow-none data-[state=active]:bg-transparent data-[state=active]:shadow-none"
           :aria-label="$t('globals.terms.message', 2)"
         >
-          <MessagesSquare class="w-6 h-6" />
+          <MessagesSquare class="w-[1.125rem] h-[1.125rem]" />
           <span>{{ $t('globals.terms.message', 2) }}</span>
         </TabsTrigger>
       </TabsList>
