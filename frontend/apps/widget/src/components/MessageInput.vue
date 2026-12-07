@@ -1,11 +1,11 @@
 <template>
   <div class="message-input border-t border-border/60 bg-background">
-    <div class="p-3 pt-2">
+    <div class="px-2.5 pt-1.5 pb-2">
       <div
-        class="message-composer rounded-xl border border-input/70 bg-background transition-[border-color,box-shadow] focus-within:border-primary/35 focus-within:ring-2 focus-within:ring-primary/10"
+        class="message-composer max-w-full min-w-0 rounded-xl border border-input/70 bg-background transition-[border-color,box-shadow] focus-within:border-primary/35 focus-within:ring-2 focus-within:ring-primary/10"
         :class="{ 'ring-2 ring-primary/10 border-primary/35': isFocused }"
       >
-        <div class="px-3 pt-3 pb-1">
+        <div class="px-2.5 pt-2 pb-0.5">
           <Textarea
             v-model="newMessage"
             @keydown="handleKeydown"
@@ -16,12 +16,12 @@
             :disabled="isSending"
             maxlength="10000"
             rows="1"
-            class="message-composer-field w-full resize-none border-0 bg-transparent p-0 shadow-none text-[15px] leading-relaxed text-foreground placeholder:text-muted-foreground/55 focus:ring-0 focus:outline-none focus-visible:ring-0"
+            class="message-composer-field min-h-8 max-h-24 max-w-full min-w-0 w-full resize-none border-0 bg-transparent p-0 shadow-none text-sm leading-snug text-foreground placeholder:text-muted-foreground/55 focus:ring-0 focus:outline-none focus-visible:ring-0"
             ref="messageInput"
           />
         </div>
 
-        <div class="flex justify-between items-center gap-2 px-2 pb-2">
+        <div class="flex justify-between items-center gap-2 px-1.5 pb-1.5">
           <MessageInputActions
             :fileUploadEnabled="config.features?.file_upload || false"
             :emojiEnabled="config.features?.emoji || false"
@@ -36,7 +36,7 @@
             @click="sendMessage"
             :aria-label="$t('globals.messages.send')"
             size="sm"
-            class="h-9 w-9 shrink-0 rounded-full border-0 transition-transform active:scale-95 disabled:opacity-40"
+            class="h-8 w-8 shrink-0 rounded-full border-0 transition-transform active:scale-95 disabled:opacity-40"
             :disabled="!newMessage.trim() || isUploading || isSending"
           >
             <ArrowUp class="w-4 h-4" />
@@ -46,7 +46,7 @@
 
       <p
         v-if="isFocused"
-        class="mt-2 text-center text-[11px] leading-snug text-muted-foreground/55"
+        class="mt-1 text-center text-[10px] leading-snug text-muted-foreground/55"
       >
         <kbd class="font-sans">Enter</kbd> to send · <kbd class="font-sans">Shift+Enter</kbd> for a new line
       </p>
@@ -68,7 +68,7 @@ import { useTypingIndicator } from '@shared-ui/composables/useTypingIndicator.js
 import MessageInputActions from './MessageInputActions.vue'
 import api, { saveSession } from '@widget/api/index.js'
 
-const MIN_INPUT_HEIGHT = 44
+const MIN_INPUT_HEIGHT = 32
 const MAX_INPUT_HEIGHT = 128
 
 const emit = defineEmits(['error'])
@@ -281,10 +281,18 @@ watch(newMessage, () => resizeTextarea())
 </script>
 
 <style scoped>
+.message-input,
+.message-composer,
 .message-composer-field {
-  min-height: 44px;
-  max-height: 128px;
-  field-sizing: content;
+  max-width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+}
+
+.message-composer-field {
+  min-height: 32px;
+  max-height: 96px;
+  field-sizing: fixed;
 }
 
 /* Fallback when field-sizing is unsupported */
