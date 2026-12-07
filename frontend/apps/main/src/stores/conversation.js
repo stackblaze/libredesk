@@ -19,7 +19,7 @@ import { delayedLoading } from '@/utils/delayed-loading'
 import api from '../api'
 
 export const useConversationStore = defineStore('conversation', () => {
-  const CONV_LIST_PAGE_SIZE = 25
+  const CONV_LIST_PAGE_SIZE = 2000
   const MESSAGE_LIST_PAGE_SIZE = 30
   const priorities = ref([])
   const statuses = ref([])

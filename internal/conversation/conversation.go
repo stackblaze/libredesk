@@ -58,7 +58,7 @@ var (
 )
 
 const (
-	conversationsListMaxPageSize = 500
+	conversationsListMaxPageSize = 2000
 
 	automationNotifyEmailContent = `<p style="white-space: pre-line;">{{ .Message }}</p>
 

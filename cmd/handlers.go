@@ -15,7 +15,8 @@ import (
 	"github.com/zerodha/fastglue"
 )
 
-const maxPageSize = 500
+// Ticket lists are shown in full. Message pages clamp again to their own limit.
+const maxPageSize = 2000
 
 // initHandlers initializes the HTTP routes and handlers for the application.
 func initHandlers(g *fastglue.Fastglue, hub *ws.Hub) {
