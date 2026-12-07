@@ -657,6 +657,19 @@ WHERE m.id = $1;
 -- name: delete-conversation
 DELETE FROM conversations WHERE uuid = $1;
 
+-- name: suppress-message-source-ids
+INSERT INTO suppressed_message_ids (source_id)
+SELECT DISTINCT source_id
+FROM conversation_messages
+WHERE conversation_id = (SELECT id FROM conversations WHERE uuid = $1)
+  AND COALESCE(source_id, '') <> ''
+ON CONFLICT (source_id) DO NOTHING;
+
+-- name: message-source-id-suppressed
+SELECT EXISTS (
+    SELECT 1 FROM suppressed_message_ids WHERE source_id = ANY($1::text[])
+);
+
 -- MESSAGE queries.
 -- name: delete-message
 DELETE FROM conversation_messages WHERE CASE

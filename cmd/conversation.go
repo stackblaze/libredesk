@@ -46,8 +46,8 @@ type tagsUpdateReq struct {
 }
 
 type mergeConversationReq struct {
-	TargetUUID     string `json:"target_uuid"`
-	MergeContacts  bool   `json:"merge_contacts"`
+	TargetUUID    string `json:"target_uuid"`
+	MergeContacts bool   `json:"merge_contacts"`
 }
 
 type linkedConversationReq struct {
@@ -390,7 +390,7 @@ func handleDeleteConversation(r *fastglue.Request) error {
 	if _, err := enforceConversationAccess(app, uuid, user); err != nil {
 		return sendErrorEnvelope(r, err)
 	}
-	if err := app.conversation.DeleteConversation(uuid); err != nil {
+	if err := app.conversation.PermanentlyDeleteConversation(uuid); err != nil {
 		return sendErrorEnvelope(r, err)
 	}
 	app.conversation.BroadcastConversationUpdate(uuid, map[string]any{"deleted": true})

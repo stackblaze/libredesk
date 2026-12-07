@@ -385,6 +385,13 @@ CREATE INDEX index_trgm_conversation_messages_on_text_content ON conversation_me
 CREATE INDEX index_conversation_messages_on_conversation_id ON conversation_messages (conversation_id);
 CREATE INDEX index_conversation_messages_on_created_at ON conversation_messages (created_at);
 CREATE INDEX index_conversation_messages_on_source_id ON conversation_messages (source_id);
+
+-- Message-IDs from permanently deleted tickets. IMAP dedupes on conversation_messages.source_id,
+-- which is removed with the ticket, so without this the same mailbox message is imported again.
+CREATE TABLE suppressed_message_ids (
+    source_id TEXT PRIMARY KEY,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
 CREATE INDEX index_conversation_messages_on_status ON conversation_messages (status);
 CREATE INDEX index_conversation_messages_on_conversation_id_and_created_at ON conversation_messages (conversation_id, created_at);
 

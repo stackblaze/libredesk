@@ -840,6 +840,15 @@ func (m *Manager) ProcessIncomingMessage(in models.IncomingMessage) (models.Mess
 	if dupConvID > 0 {
 		return models.Message{}, nil
 	}
+	if in.SourceID.String != "" {
+		suppressed, supErr := m.sourceIDSuppressed([]string{in.SourceID.String})
+		if supErr != nil {
+			return models.Message{}, supErr
+		}
+		if suppressed {
+			return models.Message{}, nil
+		}
+	}
 
 	// Resolve sender and conversation from plus addressing.
 	senderID, conversationID, conversationUUID, err := m.resolveSender(&in)
@@ -1042,17 +1051,18 @@ func (m *Manager) ProcessIncomingLiveChatMessage(msg models.Message) (models.Mes
 	return msg, nil
 }
 
-// MessageExists checks if a message with the given messageID exists.
+// MessageExists checks if a message with the given messageID exists, including
+// Message-IDs retained after the ticket that held them was permanently deleted.
 func (m *Manager) MessageExists(messageID string) (bool, error) {
 	_, err := m.messageExistsBySourceID([]string{messageID})
-	if err != nil {
-		if errors.Is(err, errConversationNotFound) {
-			return false, nil
-		}
+	if err == nil {
+		return true, nil
+	}
+	if !errors.Is(err, errConversationNotFound) {
 		m.lo.Error("error fetching message from db", "error", err)
 		return false, err
 	}
-	return true, nil
+	return m.sourceIDSuppressed([]string{messageID})
 }
 
 // EnqueueIncoming enqueues an incoming message for inserting in db.

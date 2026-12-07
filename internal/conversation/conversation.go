@@ -348,6 +348,8 @@ type queries struct {
 	GetMessageSourceIDs                *sqlx.Stmt `query:"get-message-source-ids"`
 	GetConversationUUIDFromMessageUUID *sqlx.Stmt `query:"get-conversation-uuid-from-message-uuid"`
 	MessageExistsBySourceID            *sqlx.Stmt `query:"message-exists-by-source-id"`
+	SuppressMessageSourceIDs           *sqlx.Stmt `query:"suppress-message-source-ids"`
+	MessageSourceIDSuppressed          *sqlx.Stmt `query:"message-source-id-suppressed"`
 	GetConversationByMessageID         *sqlx.Stmt `query:"get-conversation-by-message-id"`
 	InsertMessage                      *sqlx.Stmt `query:"insert-message"`
 	UpdateMessageStatus                *sqlx.Stmt `query:"update-message-status"`
@@ -383,11 +385,11 @@ type queries struct {
 	InsertSideMessage      *sqlx.Stmt `query:"insert-side-message"`
 	ListSideMessages       *sqlx.Stmt `query:"list-side-messages"`
 
-	SetConversationParent     *sqlx.Stmt `query:"set-conversation-parent"`
-	ListRelatedConversations  *sqlx.Stmt `query:"list-related-conversations"`
-	SplitMoveMessages         *sqlx.Stmt `query:"split-move-messages"`
-	SplitMoveMentions         *sqlx.Stmt `query:"split-move-mentions"`
-	SplitRefreshLastMessage   *sqlx.Stmt `query:"split-refresh-last-message"`
+	SetConversationParent    *sqlx.Stmt `query:"set-conversation-parent"`
+	ListRelatedConversations *sqlx.Stmt `query:"list-related-conversations"`
+	SplitMoveMessages        *sqlx.Stmt `query:"split-move-messages"`
+	SplitMoveMentions        *sqlx.Stmt `query:"split-move-mentions"`
+	SplitRefreshLastMessage  *sqlx.Stmt `query:"split-refresh-last-message"`
 }
 
 // CreateConversation creates a new conversation. If maxConversations > 0, the insert is
