@@ -39,15 +39,42 @@
         </PopoverContent>
       </Popover>
 
-      <p v-if="!loading && total > 0" class="ml-auto text-xs text-muted-foreground tabular-nums">
+      <p v-if="!loading && total > 0 && !selectedCount" class="ml-auto text-xs text-muted-foreground tabular-nums">
         {{ t('contact.count', total, { count: total }) }}
       </p>
+      <div v-if="selectedCount" class="ml-auto flex items-center gap-2">
+        <span class="text-xs font-medium tabular-nums">
+          {{ t('contact.bulk.selected', selectedCount, { count: selectedCount }) }}
+        </span>
+        <Button variant="ghost" size="sm" class="h-8" @click="clearSelection">
+          {{ t('globals.messages.cancel') }}
+        </Button>
+        <Button
+          v-if="canDelete"
+          variant="destructive"
+          size="sm"
+          class="h-8"
+          :disabled="deleting"
+          @click="showDelete = true"
+        >
+          <Trash2 class="size-3.5 mr-1" />
+          {{ t('contact.deleteContact') }}
+        </Button>
+      </div>
     </div>
 
     <div class="flex-1 min-h-0 overflow-auto">
       <table class="w-full text-sm">
         <thead class="sticky top-0 z-10 bg-background">
           <tr class="border-b text-left text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+            <th v-if="canDelete" class="px-4 py-2 w-10">
+              <Checkbox
+                :checked="pageCheck"
+                :aria-label="t('conversation.bulkActions.selectAll')"
+                @click.stop
+                @update:checked="togglePage"
+              />
+            </th>
             <th class="px-4 py-2 font-semibold">{{ $t('globals.terms.name') }}</th>
             <th class="px-4 py-2 font-semibold">{{ $t('globals.terms.email') }}</th>
             <th class="px-4 py-2 w-28 font-semibold">{{ $t('globals.terms.type') }}</th>
@@ -73,8 +100,16 @@
             v-for="contact in contacts"
             :key="contact.id"
             class="border-b border-border/50 cursor-pointer hover:bg-muted/40"
+            :class="{ 'bg-muted/40': isSelected(contact.id) }"
             @click="$router.push({ name: 'contact-detail', params: { id: contact.id } })"
           >
+            <td v-if="canDelete" class="px-4 py-2" @click.stop>
+              <Checkbox
+                :checked="isSelected(contact.id)"
+                :aria-label="t('contact.bulk.selected', 1, { count: 1 })"
+                @update:checked="toggleContact(contact.id)"
+              />
+            </td>
             <td class="px-4 py-2">
               <div class="flex items-center gap-3 min-w-0">
                 <Avatar class="h-8 w-8 border shrink-0">
@@ -118,7 +153,7 @@
         </tbody>
         <tbody v-else>
           <tr>
-            <td :colspan="userStore.can('contacts:merge') ? 5 : 4" class="px-4 py-16 text-center text-muted-foreground">
+            <td :colspan="columnCount" class="px-4 py-16 text-center text-muted-foreground">
               {{ $t('contact.noContactsFound') }}
             </td>
           </tr>
@@ -131,6 +166,27 @@
       v-model:per-page="perPage"
       :total-pages="totalPages"
     />
+
+    <AlertDialog :open="showDelete" @update:open="showDelete = $event">
+      <AlertDialogContent>
+        <AlertDialogHeader>
+          <AlertDialogTitle>{{ t('contact.deleteContact') }}</AlertDialogTitle>
+          <AlertDialogDescription>
+            {{
+              selectedCount > 1
+                ? t('contact.bulk.deleteConfirm', { count: selectedCount })
+                : t('contact.deleteConfirm')
+            }}
+          </AlertDialogDescription>
+        </AlertDialogHeader>
+        <AlertDialogFooter>
+          <AlertDialogCancel>{{ t('globals.messages.cancel') }}</AlertDialogCancel>
+          <AlertDialogAction variant="destructive" :disabled="deleting" @click="deleteSelected">
+            {{ t('globals.messages.delete') }}
+          </AlertDialogAction>
+        </AlertDialogFooter>
+      </AlertDialogContent>
+    </AlertDialog>
 
     <Dialog :open="showMerge" @update:open="onMergeOpen">
       <DialogContent class="sm:max-w-lg">
@@ -169,13 +225,24 @@
 </template>
 
 <script setup>
-import { ref, onMounted, watch } from 'vue'
+import { computed, ref, onMounted, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import { useUserStore } from '@/stores/user'
 import { Skeleton } from '@shared-ui/components/ui/skeleton'
 import { Avatar, AvatarImage, AvatarFallback } from '@shared-ui/components/ui/avatar'
 import { Badge } from '@shared-ui/components/ui/badge'
+import { Checkbox } from '@shared-ui/components/ui/checkbox'
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle
+} from '@shared-ui/components/ui/alert-dialog'
 import {
   Select,
   SelectContent,
@@ -193,7 +260,7 @@ import {
   DialogHeader,
   DialogTitle
 } from '@shared-ui/components/ui/dialog'
-import { ArrowDownWideNarrow } from 'lucide-vue-next'
+import { ArrowDownWideNarrow, Trash2 } from 'lucide-vue-next'
 import { Popover, PopoverContent, PopoverTrigger } from '@shared-ui/components/ui/popover'
 import { useDebounceFn } from '@vueuse/core'
 import { EMITTER_EVENTS } from '@main/constants/emitterEvents.js'
@@ -221,8 +288,77 @@ const searchTerm = ref('')
 const orderByField = ref('users.created_at')
 const orderByDirection = ref('desc')
 const total = ref(0)
+const selected = ref(new Set())
+const showDelete = ref(false)
+const deleting = ref(false)
 const emitter = useEmitter()
 let fetchRequestId = 0
+
+const canDelete = computed(() => userStore.can('contacts:delete'))
+const selectedCount = computed(() => selected.value.size)
+const columnCount = computed(() => 4 + (canDelete.value ? 1 : 0) + (userStore.can('contacts:merge') ? 1 : 0))
+const pageCheck = computed(() => {
+  if (!contacts.value.length) return false
+  const n = contacts.value.filter((c) => selected.value.has(c.id)).length
+  if (n === 0) return false
+  if (n === contacts.value.length) return true
+  return 'indeterminate'
+})
+
+const isSelected = (id) => selected.value.has(id)
+
+function replaceSelection (next) {
+  selected.value = next
+}
+
+function toggleContact (id) {
+  const next = new Set(selected.value)
+  if (next.has(id)) next.delete(id)
+  else next.add(id)
+  replaceSelection(next)
+}
+
+function togglePage (checked) {
+  const next = new Set(selected.value)
+  for (const contact of contacts.value) {
+    if (checked) next.add(contact.id)
+    else next.delete(contact.id)
+  }
+  replaceSelection(next)
+}
+
+function clearSelection () {
+  replaceSelection(new Set())
+}
+
+async function deleteSelected () {
+  const ids = [...selected.value]
+  if (!ids.length) return
+  showDelete.value = false
+  deleting.value = true
+  const failed = []
+  for (const id of ids) {
+    try {
+      await api.deleteContact(id)
+    } catch (error) {
+      failed.push(id)
+      emitter.emit(EMITTER_EVENTS.SHOW_TOAST, {
+        variant: 'destructive',
+        description: handleHTTPError(error).message
+      })
+    }
+  }
+  replaceSelection(new Set(failed))
+  deleting.value = false
+  const deleted = ids.length - failed.length
+  if (deleted > 0) {
+    emitter.emit(EMITTER_EVENTS.SHOW_TOAST, {
+      description: t('globals.messages.deletedSuccessfully')
+    })
+    await fetchContacts()
+    if (!contacts.value.length && page.value > 1) page.value -= 1
+  }
+}
 
 const fetchContactsDebounced = useDebounceFn(() => {
   if (page.value === 1) {
