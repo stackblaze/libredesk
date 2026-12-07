@@ -1077,6 +1077,7 @@
   "globals.messages.notAllowed": "Not allowed",
   "globals.messages.notFound": "Not found",
   "globals.messages.nowChattingWith": "You're now chatting with {name}",
+  "globals.messages.isTyping": "{name} is typing",
   "globals.messages.options": "Options",
   "globals.messages.pageNofTotal": "Page {page} of {total}",
   "globals.messages.pageNotFound": "Page not found",
