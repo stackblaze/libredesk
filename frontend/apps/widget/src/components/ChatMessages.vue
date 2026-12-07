@@ -128,6 +128,17 @@
         </div>
         </TransitionGroup>
 
+        <!-- The agent is composing a reply. Driven only by real typing events from
+             the agent side (the AI agent sends them while it works), never guessed
+             from "the visitor spoke last", which once left a stuck bubble. The
+             chat store clears it 5 s after the last event. -->
+        <div v-if="isAgentTyping" class="flex flex-col items-start" aria-live="polite">
+          <div class="widget-agent-bubble bg-muted text-foreground rounded-2xl rounded-bl-sm px-1 py-1">
+            <TypingIndicator />
+            <span class="sr-only">{{ $t('globals.terms.typing') }}</span>
+          </div>
+        </div>
+
         <!-- Handoff notice: a human took over from whoever was assigned before. -->
         <div v-if="handoffName" class="flex items-center justify-center py-2">
           <span class="text-xs text-muted-foreground">
@@ -162,6 +173,7 @@ import NoticeBanner from './NoticeBanner.vue'
 import MessageAttachment from './MessageAttachment.vue'
 import CSATMessageBubble from './CSATMessageBubble.vue'
 import { Spinner } from '@shared-ui/components/ui/spinner'
+import { TypingIndicator } from '@shared-ui/components/TypingIndicator'
 import { containsQuoteMarkers } from '@shared-ui/utils/quotedContent.js'
 import { useStickyScroll } from '@shared-ui/composables'
 
@@ -189,6 +201,7 @@ const { hasUserScrolled, scrollToBottom, handleScroll } = useStickyScroll(messag
 
 const config = computed(() => widgetStore.config)
 const isLoadingConversation = computed(() => chatStore.isLoadingConversation)
+const isAgentTyping = computed(() => chatStore.isTyping)
 
 // Show a "you're now chatting with X" line when the conversation is reassigned
 // from one agent to a different one (e.g. the AI hands off to a human). Only on
