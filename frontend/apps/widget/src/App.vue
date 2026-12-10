@@ -131,7 +131,7 @@ const prepareSession = async (sessionToken) => {
 const setupParentMessageListeners = () => {
   window.addEventListener('message', async (event) => {
     if (event.data.type == 'WIDGET_CLOSED') {
-      widgetStore.setOpen(false)
+      widgetStore.resetOnClose()
     } else if (event.data.type === 'WIDGET_OPENED') {
       widgetStore.setOpen(true)
       void ensureInitialConversations()

@@ -37,6 +37,17 @@ export const useWidgetStore = defineStore('widget', () => {
         window.parent.postMessage({ type: 'CLOSE_WIDGET' }, '*')
     }
 
+    // The parent loader hid the widget (launcher click, host-page close, or our
+    // own close button). Next open must start on Home, collapsed. No
+    // COLLAPSE_WIDGET post: the loader already reset its own expanded state.
+    const resetOnClose = () => {
+        isOpen.value = false
+        wasExpandedBeforeLeaving.value = false
+        currentView.value = 'home'
+        isInChatView.value = false
+        isExpanded.value = false
+    }
+
     const navigateToChat = () => {
         currentView.value = 'messages'
         isInChatView.value = true
@@ -139,6 +150,7 @@ export const useWidgetStore = defineStore('widget', () => {
         // Actions
         setOpen,
         closeWidget,
+        resetOnClose,
         navigateToChat,
         navigateToMessages,
         navigateToHome,
