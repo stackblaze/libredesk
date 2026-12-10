@@ -412,6 +412,9 @@
             iframe.style.backgroundColor = this.getIframeBackground();
             iframe.style[side] = `${spacing.side}px`;
 
+            // Lets host pages scope their own size overrides to one state.
+            iframe.dataset.expanded = this.isExpanded ? 'true' : 'false';
+
             if (this.isExpanded) {
                 iframe.style.width = this.EXPANDED_WIDTH;
                 iframe.style.height = 'calc(100vh - 40px)';
@@ -576,6 +579,9 @@
             this.unlockHostPageScroll();
             this.setIframeHidden(true);
             this.isChatVisible = false;
+            // Every open starts collapsed on Home (the iframe resets on WIDGET_CLOSED).
+            this.isExpanded = false;
+            this.iframe.dataset.expanded = 'false';
             this.toggleButton.style.transform = 'scale(1)';
             this.updateLauncherVisibility();
 
